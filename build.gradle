@@ -1,43 +1,40 @@
 plugins {
-    id 'java'
+    id 'org.jetbrains.kotlin.jvm' version '2.0.21'
 }
 
-group 'org.ktilis'
-version '0.1.6.0'
+group = "org.ktilis"
+version = "2.0.0-alpha"
 
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.9.0'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.9.0'
+    testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.3")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.3")
 
-    compileOnly 'org.projectlombok:lombok:1.18.34'
-    annotationProcessor 'org.projectlombok:lombok:1.18.34'
-    testCompileOnly 'org.projectlombok:lombok:1.18.34'
-    testAnnotationProcessor 'org.projectlombok:lombok:1.18.34'
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.json:json:20240303")
+}
 
-    implementation 'org.json:json:20230227'
-    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.14.0'
-    implementation 'commons-codec:commons-codec:1.15'
-    implementation 'com.google.code.findbugs:jsr305:3.0.2'
-    implementation 'org.springframework:spring-context:5.3.23'
-    implementation 'javazoom:jlayer:1.0.1'
+// Target Java 17 bytecode (runs fine under JDK 21 launcher).
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    kotlinOptions.jvmTarget = '17'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 test {
     useJUnitPlatform()
 }
 
-jar {
-
-}
-
-def targetJavaVersion = 11
-tasks.withType(JavaCompile).configureEach {
-    it.options.encoding = "UTF-8"
-    if (targetJavaVersion >= 11 || JavaVersion.current().isJava10Compatible()) {
-        it.options.release = targetJavaVersion
+tasks.jar {
+    manifest {
+        attributes["Implementation-Title"] = "YandexMusicLib"
+        attributes["Implementation-Version"] = project.version
     }
 }
