@@ -2,7 +2,6 @@ package ru.oblamovvv.yandexmusiclib
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import ru.oblamovvv.yandexmusiclib.exeptions.NoTokenFoundException
 
 /**
@@ -55,10 +54,22 @@ object Token {
     suspend fun initUserId(): Int = withContext(Dispatchers.IO) {
         if (token.isBlank()) throw NoTokenFoundException()
 
-        val status = NetworkManager.getWithHeaders("https://api.music.yandex.net/account/status", true)
-        val account = status.getJSONObject("result").getJSONObject("account")
-        val uid = account.getInt("uid")
+        val statusJson = NetworkManager.getWithHeaders("https://api.music.yandex.net/account/status", true)
+        // On JVM user can do JSONObject(statusJson).getJSONObject...
+        // For KMP we do a very basic extraction (or user parses)
+        val uid = extractUidFromStatus(statusJson)
         userId = uid
         uid
     }
+}
+
+// Very naive extractor so it compiles in common. On JVM you can use full JSONObject.
+private fun extractUidFromStatus(json: String): Int {
+    val uidKey = "\"uid\":"
+    val idx = json.indexOf(uidKey)
+    if (idx == -1) throw IllegalStateException("uid not found in status")
+    val start = idx + uidKey.length
+    val end = json.indexOfAny(charArrayOf(',', '}', ' '), start)
+    val numStr = if (end == -1) json.substring(start) else json.substring(start, end)
+    return numStr.trim().toIntOrNull() ?: throw IllegalStateException("bad uid")
 }

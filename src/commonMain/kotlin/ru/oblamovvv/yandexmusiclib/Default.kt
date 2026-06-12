@@ -2,7 +2,6 @@ package ru.oblamovvv.yandexmusiclib
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import ru.oblamovvv.yandexmusiclib.exeptions.NoTokenFoundException
 
 /**
@@ -17,7 +16,7 @@ object Default {
         page: Int? = 0,
         typeSearch: String? = "all",
         nocorrect: Boolean? = false
-    ): JSONObject = withContext(Dispatchers.IO) {
+    ): String = withContext(Dispatchers.IO) {
         val p = page ?: 0
         val t = typeSearch ?: "all"
         val nc = nocorrect ?: false
@@ -25,33 +24,33 @@ object Default {
         NetworkManager.get(BaseUrl + url)
     }
 
-    suspend fun searchBest(searchRequest: String): JSONObject = withContext(Dispatchers.IO) {
+    suspend fun searchBest(searchRequest: String): String = withContext(Dispatchers.IO) {
         val url = "/search/suggest?part=${RequestUtils.encode(searchRequest)}"
         NetworkManager.get(BaseUrl + url)
     }
 
-    suspend fun getAllGenres(): JSONObject = withContext(Dispatchers.IO) {
+    suspend fun getAllGenres(): String = withContext(Dispatchers.IO) {
         NetworkManager.get("$BaseUrl/genres")
     }
 
     @Throws(NoTokenFoundException::class)
-    suspend fun getAllFeed(page: Int? = 0): JSONObject = withContext(Dispatchers.IO) {
+    suspend fun getAllFeed(page: Int? = 0): String = withContext(Dispatchers.IO) {
         if (Token.getToken().isBlank()) throw NoTokenFoundException()
         val p = page ?: 0
         NetworkManager.getWithHeaders("$BaseUrl/feed?page=$p", true)
     }
 
-    suspend fun getChart(): JSONObject = withContext(Dispatchers.IO) {
+    suspend fun getChart(): String = withContext(Dispatchers.IO) {
         NetworkManager.get("$BaseUrl/landing3/chart")
     }
 
     @Throws(NoTokenFoundException::class)
-    suspend fun getNewPlaylists(): JSONObject = withContext(Dispatchers.IO) {
+    suspend fun getNewPlaylists(): String = withContext(Dispatchers.IO) {
         if (Token.getToken().isBlank()) throw NoTokenFoundException()
         NetworkManager.getWithHeaders("$BaseUrl/landing3/new-playlists", true)
     }
 
-    suspend fun getPodcasts(): JSONObject = withContext(Dispatchers.IO) {
+    suspend fun getPodcasts(): String = withContext(Dispatchers.IO) {
         NetworkManager.getWithHeaders("$BaseUrl/landing3/podcasts", false)
     }
 }
